@@ -90,28 +90,31 @@ public class Packets {
         return MatchIsFull_Bytes;
     }
     private static int FillInitialMatchEntryBytes(MatchCharacter mc, byte[] toFill, byte matchType, byte sceneID,
-                                                  byte teamID, byte matchID, int port, byte[] secretKey, long expiration){
+                                                  byte teamID, byte matchID, int port, byte[] secretKey, long expiration,
+                                                  byte levelRestriction){
         toFill[0] = Pregame_Send.MatchEntryPacket;
         toFill[1] = matchType;
         toFill[2] = sceneID;
         toFill[3] = mc.GetIDinMatch();
         toFill[4] = teamID;
         toFill[5] = matchID;
-        ByteUtils.WriteIntAtIndex_LE(toFill, port, 6);
-        System.arraycopy(secretKey, 0, toFill, 10, secretKey.length);
-        System.arraycopy(ByteUtils.FloatToByteArray(mc.PC().GetMaxHP()), 0, toFill, 26, 4);
-        System.arraycopy(ByteUtils.FloatToByteArray(mc.PC().GetMaxMana()), 0, toFill, 30, 4);
-        toFill[34] = mc.PC().GetMaxStamina();
-        ByteUtils.WriteLongAtIndex_LE(toFill, expiration, 35);
-        return 43; // the next index;
+        toFill[6] = levelRestriction;
+        ByteUtils.WriteIntAtIndex_LE(toFill, port, 7);
+        System.arraycopy(secretKey, 0, toFill, 11, secretKey.length);
+        System.arraycopy(ByteUtils.FloatToByteArray(mc.PC().GetMaxHP()), 0, toFill, 27, 4);
+        System.arraycopy(ByteUtils.FloatToByteArray(mc.PC().GetMaxMana()), 0, toFill, 31, 4);
+        toFill[35] = mc.PC().GetMaxStamina();
+        ByteUtils.WriteLongAtIndex_LE(toFill, expiration, 36);
+        return 44; // the next index;
     }
     public static byte[] DeathMatchEntryPacket(byte sceneID, byte teamID, MatchCharacter mc, int port, byte[] secretKey, byte matchID,
-                                               byte matchType, long expiration){
+                                               byte matchType, long expiration, byte levelRestriction){
         DeathMatch dm = (DeathMatch)MatchManager.GetMatch(matchID);
         byte[] poolData = dm.GetPoolManager().GetPoolBiasData();
         byte[] shrineData = dm.ReportAllShrineHealth();
-        byte[] toEncrypt = new byte[43 + shrineData.length + poolData.length];
-        int nextIndex = FillInitialMatchEntryBytes(mc, toEncrypt, matchType, sceneID, teamID, matchID, port, secretKey, expiration);
+        byte[] toEncrypt = new byte[44 + shrineData.length + poolData.length];
+        int nextIndex = FillInitialMatchEntryBytes(mc, toEncrypt, matchType, sceneID, teamID, matchID, port,
+                secretKey, expiration, levelRestriction);
         System.arraycopy(shrineData, 0, toEncrypt, nextIndex, shrineData.length);
         nextIndex += shrineData.length;
         System.arraycopy(poolData, 0, toEncrypt, nextIndex, poolData.length);
@@ -119,13 +122,14 @@ public class Packets {
     }
 
     public static byte[] CTFEntryPacket(byte sceneID, MatchCharacter mc, byte teamID, int port, byte[] secretKey, byte matchID,
-                                        byte matchType, long expiration){
+                                        byte matchType, long expiration, byte levelRestriction){
         CaptureTheFlag ctf = (CaptureTheFlag) MatchManager.GetMatch(matchID);
         byte[] flagBytes = ctf.FlagsStatus();
         byte[] scores = ctf.GetScores();
         byte[] poolBytes = ctf.GetPoolManager().GetPoolBiasData();
-        byte[] toEncrypt = new byte[43 + scores.length + 1 + flagBytes.length + poolBytes.length];
-        int nextIndex = FillInitialMatchEntryBytes(mc, toEncrypt, matchType, sceneID, teamID, matchID, port, secretKey, expiration);
+        byte[] toEncrypt = new byte[44 + scores.length + 1 + flagBytes.length + poolBytes.length];
+        int nextIndex = FillInitialMatchEntryBytes(mc, toEncrypt, matchType, sceneID, teamID, matchID, port,
+                secretKey, expiration, levelRestriction);
         System.arraycopy(scores, 0, toEncrypt, nextIndex, 3);
         nextIndex += 3;
         toEncrypt[nextIndex] = (byte)flagBytes.length;
@@ -136,9 +140,11 @@ public class Packets {
         return toEncrypt;
     }
 
-    public static byte[] FFAEntryPacket(byte sceneID, MatchCharacter mc, int port, byte[] secretKey, byte matchType, byte matchID, long expiration){
-        byte[] toEncrypt = new byte[43];
-        FillInitialMatchEntryBytes(mc, toEncrypt, matchType, sceneID, MatchTeam.Neutral, matchID, port, secretKey, expiration);
+    public static byte[] FFAEntryPacket(byte sceneID, MatchCharacter mc, int port, byte[] secretKey, byte matchType, byte matchID,
+                                        long expiration, byte levelRestriction){
+        byte[] toEncrypt = new byte[44];
+        FillInitialMatchEntryBytes(mc, toEncrypt, matchType, sceneID, MatchTeam.Neutral, matchID, port,
+                secretKey, expiration, levelRestriction);
         return toEncrypt;
     }
 

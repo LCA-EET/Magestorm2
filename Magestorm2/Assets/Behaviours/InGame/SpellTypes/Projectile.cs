@@ -11,21 +11,18 @@ namespace Magus
         protected Vector3 _downwardCastPositionAdjustment, _downwardCast;
         protected byte _speed;
         protected bool _rolling, _gravity;
-        protected override void Awake()
-        {
-            base.Awake();
-            if(_rolling)
-            {
-                _downwardCastPositionAdjustment = new Vector3(0, (transform.localScale.y / 2), 0);
-                _downwardCast = new Vector3(transform.localScale.x, transform.localScale.y / 2, transform.localScale.z);
-            }
-        }
 
         protected virtual void Start()
         {
             _speed = _spellReference.ProjectileSpeed;
             _rolling = _spellReference.Rolling;
+            if (_rolling)
+            {
+                _downwardCastPositionAdjustment = new Vector3(0, (transform.localScale.y / 2), 0);
+                _downwardCast = new Vector3(transform.localScale.x, transform.localScale.y / 2, transform.localScale.z);
+            }
             _gravity = _spellReference.Gravity;
+            //Debug.Log("Gravity: " + _gravity + ", Rolling: " + _rolling);
         }
         protected virtual void FixedUpdate()
         {
@@ -38,18 +35,19 @@ namespace Magus
         {
             if (!_destroyOnNextUpdate)
             {
+                Vector3 forward = transform.forward;
                 Vector3 adjustment = Vector3.zero;
                 if (_gravity)
                 {
-                    if (_rolling)
+                    if (!_rolling)
                     {
                         AdjustForGravity(ref adjustment, delta);
                     }
                     else
                     {
-                        if (IsOnGround())
+                        if (IsOnGround() && _deltaY.y < SharedFunctions.Gravity.y)
                         {
-                            LevelOffRollingProjectile();
+                            AdjustForLevelGround(ref forward);
                         }
                         else
                         {
@@ -61,13 +59,13 @@ namespace Magus
                 {
                     if (_rolling)
                     {
-                        if (IsOnGround())
+                        if (IsOnGround() )
                         {
-                            LevelOffRollingProjectile();
+                            AdjustForLevelGround(ref forward);
                         }
                     }
                 }
-                float advancement = AdjustForward(ref adjustment, delta);
+                float advancement = AdjustForward(ref adjustment, forward, delta);
                 transform.position += adjustment;
                 if (SharedFunctions.AdvanceCast(transform, advancement, _impactMask, out _hitInfo))
                 {
@@ -75,15 +73,16 @@ namespace Magus
                 }
             }
         }
-        protected void LevelOffRollingProjectile()
+        protected void AdjustForLevelGround(ref Vector3 forward)
         {
             _deltaY = Vector3.zero;
-            transform.forward = new Vector3(transform.forward.x, 0, transform.forward.z);
+            forward = new Vector3(forward.x, 0, forward.z);
+            //adjustment = new Vector3(adjustment.x, 0, adjustment.z);
         }
-        protected float AdjustForward(ref Vector3 adjustment, float delta)
+        protected float AdjustForward(ref Vector3 adjustment, Vector3 forward, float delta)
         {
             float toAdvance = _speed * delta;
-            adjustment += transform.forward * toAdvance;
+            adjustment += forward * toAdvance;
             return toAdvance;
         }
         protected void AdjustForGravity(ref Vector3 adjustment, float delta)

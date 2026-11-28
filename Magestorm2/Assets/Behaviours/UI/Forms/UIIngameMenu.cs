@@ -50,6 +50,9 @@ namespace Magus
                 case ButtonType.Misc6:
                     ComponentRegister.UIPrefabManager.InstantiateUIGraphics();
                     break;
+                case ButtonType.Misc7:
+                    ComponentRegister.UIPrefabManager.InstantiateCharacterSwitcherForm();
+                    break;
             }
         }
     }

@@ -51,10 +51,10 @@ public class PregamePacketProcessor extends UDPProcessor
                 HandleMatchSubscribePacket(false);
             case Pregame_Receive.CreatePrivateMatch ->
                 MatchManager.MakePrivate(MatchManager.RequestMatchCreation(_accountID, _decrypted[5],
-                    _decrypted[6], _decrypted[7], _decrypted[8]), _decrypted);
+                    _decrypted[6], _decrypted[7], _decrypted[8], _decrypted[9]), _decrypted);
             case Pregame_Receive.CreateMatch ->
                 MatchManager.RequestMatchCreation(_accountID, _decrypted[5],
-                        _decrypted[6], _decrypted[7], _decrypted[8]);
+                        _decrypted[6], _decrypted[7], _decrypted[8], _decrypted[9]);
             case Pregame_Receive.DeleteMatch ->
                 MatchManager.DeleteMatch(_accountID, _remote);
             case Pregame_Receive.RequestLevelsList ->
@@ -149,6 +149,14 @@ public class PregamePacketProcessor extends UDPProcessor
             byte priorMatchID = _decrypted[9];
             if(_decrypted[10] == 1){ // qm
                 HandleJoinMatchPacket(MatchManager.GetQMID(), (byte)0);
+            }
+            else if (_decrypted[10] == 2){ // character switch
+                if(MatchManager.IsPasswordProtected(priorMatchID)){
+                    byte[] hashBytes = new byte[32];
+                    System.arraycopy(_decrypted, 12, hashBytes, 0, 32);
+                    rc.SetMatchPassword(new BigInteger(hashBytes));
+                }
+                HandleJoinMatchPacket(priorMatchID, _decrypted[11]);
             }
             else if (priorMatchID != 0){
                 SendMatchScore(priorMatchID, rc);

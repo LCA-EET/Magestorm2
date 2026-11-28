@@ -8,8 +8,9 @@ public class DeathMatch extends Match{
     private byte _matchWinner;
     private boolean _victoryCountdown = false;
 
-    public DeathMatch(byte matchID, int creatorID, byte[] creatorName, byte sceneID,  byte duration, byte matchOptions) {
-        super(matchID, creatorID, creatorName, sceneID, duration, ControlCodes.MatchType_DeathMatch, matchOptions);
+    public DeathMatch(byte matchID, int creatorID, byte[] creatorName, byte sceneID,  byte duration,
+                      byte matchOptions, byte levelRestriction) {
+        super(matchID, creatorID, creatorName, sceneID, duration, ControlCodes.MatchType_DeathMatch, matchOptions, levelRestriction);
         _poolManager = new PoolManager(this);
         _shrines = new ConcurrentHashMap<>();
         for(int i = 1; i < MatchTeam.TeamCodes.length; i++){
@@ -149,9 +150,10 @@ public class DeathMatch extends Match{
     @Override
     public MatchCharacter JoinMatch(RemoteClient rc, byte teamID) {
         MatchCharacter mc = super.JoinMatch(rc, teamID);
-
-        GameServer.PGP.EnqueueForSendWithChecksum(Packets.DeathMatchEntryPacket(_sceneID, teamID, mc, _matchPort, _processor.GetSymmetricKey(),
-                _objectIDAsByte, _matchType, _expirationTime), rc);
+        if(mc != null){
+            GameServer.PGP.EnqueueForSendWithChecksum(Packets.DeathMatchEntryPacket(_sceneID, teamID, mc, _matchPort, _processor.GetSymmetricKey(),
+                    _objectIDAsByte, _matchType, _expirationTime, _levelRestriction), rc);
+        }
         return mc;
     }
 

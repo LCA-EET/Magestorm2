@@ -151,28 +151,29 @@ namespace Magus
         {
             return OpCodePlusAccountIDBytes(Pregame_Send.DeleteMatch);
         }
-        public static byte[] CreatePrivateMatchPacket(byte sceneID, byte duration, byte matchType, byte[] matchOptions)
+        public static byte[] CreatePrivateMatchPacket(byte sceneID, byte duration, byte matchType, byte levelRestriction, byte[] matchOptions)
         {
-            byte[] createMatchBytes = CreateMatchPacket(sceneID, duration, matchType, matchOptions);
+            byte[] createMatchBytes = CreateMatchPacket(sceneID, duration, matchType, levelRestriction, matchOptions);
             byte[] toSend = new byte[createMatchBytes.Length + 32];
             Array.Copy(createMatchBytes, 0, toSend, 0, createMatchBytes.Length);
             toSend[0] = Pregame_Send.CreatePrivateMatch;
             Array.Copy(MatchParams.HashedMatchPassword, 0, toSend, createMatchBytes.Length, 32);
             return toSend;
         }
-        public static byte[] CreateMatchPacket(byte sceneID, byte duration, byte matchType, byte[] matchOptions)
+        public static byte[] CreateMatchPacket(byte sceneID, byte duration, byte matchType, byte levelRestriction, byte[] matchOptions)
         {
             byte[] idBytes = PlayerAccount.AccountIDBytes;
-            byte[] toSend = new byte[1 + 4 + 1 + 1 + 1 + matchOptions.Length];
+            byte[] toSend = new byte[1 + 4 + 1 + 1 + 1 + + 1 + matchOptions.Length];
             toSend[0] = Pregame_Send.CreateMatch;
             idBytes.CopyTo(toSend, 1);
             toSend[5] = sceneID;
             toSend[6] = duration;
             toSend[7] = matchType;
+            toSend[8] = levelRestriction;
             Debug.Log("Match Creation Byte Length: " + toSend.Length);
             for (int i = 0; i < matchOptions.Length; i++)
             {
-                toSend[8 + i] = matchOptions[i];
+                toSend[9 + i] = matchOptions[i];
                 Debug.Log("Options Byte: " + matchOptions[i]);
             }
             return toSend;
@@ -238,14 +239,21 @@ namespace Magus
             toSend[5] = MatchParams.MatchID;
             return toSend;
         }
-        public static byte[] SubscribeToMatchesPacket(bool qm)
+        
+        public static byte[] SubscribeToMatchesPacket(byte joinCode, byte teamID)
         {
-            byte[] toSend = new byte[1 + 4 + 4 + 1 + 1];
+            bool usingPassword = MatchParams.HashedMatchPassword != null;
+            byte[] toSend = new byte[1 + 4 + 4 + 1 + 1 + 1 + (usingPassword ? 32 : 0)];
             toSend[0] = Pregame_Send.SubscribeToMatches;
             PlayerAccount.AccountIDBytes.CopyTo(toSend, 1);
             PlayerAccount.SelectedCharacter.IDBytes.CopyTo(toSend, 5);
             toSend[9] = MatchParams.MatchID;
-            toSend[10] = (byte)(qm ? 1 : 0);
+            toSend[10] = joinCode;
+            toSend[11] = teamID;
+            if(usingPassword)
+            {
+                Array.Copy(MatchParams.HashedMatchPassword, 0, toSend, 12, 32);
+            }
             return toSend;
         }
         public static byte[] OpCodePlusAccountIDBytes(byte opCode)

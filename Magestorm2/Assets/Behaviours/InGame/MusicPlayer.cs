@@ -16,6 +16,7 @@ namespace Magus
             DontDestroyOnLoad(gameObject);
             _musicSource = GetComponent<AudioSource>();
             _midiPlayer = GetComponentInChildren<MidiFilePlayer>();
+            GameSettings.UpdateSettingHandler(SettingKey.Music, MusicSettingAdjusted);
         }
         void Start()
         {
@@ -29,21 +30,30 @@ namespace Magus
                 PlayTrack();
             }
         }
-
+        public void MusicSettingAdjusted()
+        {
+            bool settingValue = GameSettings.GetSettingValue(SettingKey.Music) == ControlCodes.Music_On;
+            _playMusic = !settingValue;
+            ToggleMusic();
+        }
+        public void ToggleMusic()
+        {
+            _playMusic = !_playMusic;
+            if (!_playMusic)
+            {
+                StopTrack();
+            }
+            if (_playMusic)
+            {
+                PlayNextClip();
+            }
+        }
         // Update is called once per frame
         void Update()
         {
             if (InputControls.ToggleMusic)
             {
-                _playMusic = !_playMusic;
-                if (!_playMusic)
-                {
-                    StopTrack();
-                }
-                if (_playMusic)
-                {
-                    PlayNextClip();
-                }
+                ToggleMusic();
             }
             else
             {

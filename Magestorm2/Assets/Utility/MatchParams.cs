@@ -24,6 +24,7 @@ namespace Magus
         private static float _maxHP;
         private static float _maxMana;
         private static byte _maxStamina;
+        private static byte _levelRestriction;
         public static bool JoinedMatch;
         public static byte WinningTeamID;
         public static byte[] MatchKey;
@@ -49,6 +50,13 @@ namespace Magus
             get { return _includeShrines; }
             set { _includeShrines = value; }
         }
+        public static byte LevelRestriction
+        {
+            get
+            {
+                return _levelRestriction;
+            }
+        }
         public static bool Init(byte[] decrypted)
         {
             JoinedMatch = false;
@@ -60,18 +68,19 @@ namespace Magus
             Debug.Log("ID IN MATCH: " + IDinMatch);
             MatchTeamID = _decrypted[4];
             MatchID = _decrypted[5];
-            RemotePort = BitConverter.ToInt32(_decrypted, 6);
+            _levelRestriction = decrypted[6];
+            RemotePort = BitConverter.ToInt32(_decrypted, 7);
             MatchKey = new byte[16];
-            Array.Copy(decrypted, 10, MatchKey, 0, 16);
+            Array.Copy(decrypted, 11, MatchKey, 0, 16);
             BigInteger matchKeyBI = new BigInteger(MatchKey, false, true);
             Debug.Log("Match Key (Hex): " + matchKeyBI.ToString("X"));
-            _maxHP = BitConverter.ToSingle(_decrypted, 26);
-            _maxMana = BitConverter.ToSingle(_decrypted, 30);
-            _maxStamina = _decrypted[34];
-            MatchParams.ExpirationTime = BitConverter.ToInt64(_decrypted, 35);
+            _maxHP = BitConverter.ToSingle(_decrypted, 27);
+            _maxMana = BitConverter.ToSingle(_decrypted, 31);
+            _maxStamina = _decrypted[35];
+            MatchParams.ExpirationTime = BitConverter.ToInt64(_decrypted, 36);
             MatchTeam = (Team)MatchTeamID;
             byte type = MatchType;
-            int index = 43;
+            int index = 44;
             switch (type)
             {
                 case ControlCodes.MatchTypes_DeathMatch:

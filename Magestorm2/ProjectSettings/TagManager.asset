@@ -35,7 +35,7 @@ TagManager:
   - LightSource
   - WallPlacement
   - Area
-  - 
+  - ParticleCollider
   - 
   m_SortingLayers:
   - name: Default

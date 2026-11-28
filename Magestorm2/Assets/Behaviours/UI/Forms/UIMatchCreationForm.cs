@@ -10,6 +10,7 @@ namespace Magus
         public LevelEntry[] LevelEntries;
         public SelectionGroup LevelSelection;
         public BitwiseToggleGroup DurationToggles, MatchTypeToggles;
+        public MultiOption LevelRestriction;
         private bool _pmPacketSent;
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
@@ -17,6 +18,7 @@ namespace Magus
             AssociateFormToButtons();
             PopulateLevelData();
             MatchParams.HashedMatchPassword = null;
+            LevelRestriction.SetOption(ControlCodes.LevelRestriction_None);
         }
         protected override void Update()
         {
@@ -30,7 +32,7 @@ namespace Magus
         public void SendPrivateMatchPacket()
         {
             int selectedIndex = LevelSelection.SelectedIndex;
-            Game.SendPregameBytes(Pregame_Packets.CreatePrivateMatchPacket(LevelEntries[selectedIndex].LevelID, DurationToggles.GetSelectedIndex(), MatchTypeToggles.GetSelectedIndex(), MatchOptionSelection.GenerateValue()));
+            Game.SendPregameBytes(Pregame_Packets.CreatePrivateMatchPacket(LevelEntries[selectedIndex].LevelID, DurationToggles.GetSelectedIndex(), MatchTypeToggles.GetSelectedIndex(), LevelRestriction.SelectedOption, MatchOptionSelection.GenerateValue()));
             CloseForm();
         }
         private void PopulateLevelData()
@@ -67,7 +69,7 @@ namespace Magus
                     }
                     else
                     {
-                        Game.SendPregameBytes(Pregame_Packets.CreateMatchPacket(selected.LevelID, DurationToggles.GetSelectedIndex(), MatchTypeToggles.GetSelectedIndex(), MatchOptionSelection.GenerateValue()));
+                        Game.SendPregameBytes(Pregame_Packets.CreateMatchPacket(selected.LevelID, DurationToggles.GetSelectedIndex(), MatchTypeToggles.GetSelectedIndex(), LevelRestriction.SelectedOption, MatchOptionSelection.GenerateValue()));
                         CloseForm();
                     }
                 }

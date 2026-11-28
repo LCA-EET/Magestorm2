@@ -1,5 +1,6 @@
 using System.Collections;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 namespace Magus
 {
@@ -14,6 +15,7 @@ namespace Magus
         public TMP_Text MatchLevelText;
         public TMP_Text MatchTypeText;
         public TMP_Text MatchOptionsListing;
+        public TMP_Text MatchLevelRestriction;
         private Team _selectedTeam;
         private ListedMatch _match;
 
@@ -53,6 +55,26 @@ namespace Magus
             MatchCreatorText.text = Language.BuildString(99, _match.CreatorName);   //
             MatchTypeText.text = Language.BuildString(112, _match.MatchTypeString); //   
             MatchOptionsListing.text = MatchOption.BuildOptionsString(_match.MatchOptions);
+            string restriction = "";
+            switch (_match.LevelRestriction)
+            {
+                case ControlCodes.LevelRestriction_None:
+                    restriction = Language.BuildIndexedString(472, 467);
+                    break;
+                case ControlCodes.LevelRestriction_OneToFive:
+                    restriction = Language.BuildIndexedString(472, 468);
+                    break;
+                case ControlCodes.LevelRestriction_FiveToFifteen:
+                    restriction = Language.BuildIndexedString(472, 469);
+                    break;
+                case ControlCodes.LevelRestriction_TenToTwenty:
+                    restriction = Language.BuildIndexedString(472, 470);
+                    break;
+                case ControlCodes.LevelRestriction_TenToThirty:
+                    restriction = Language.BuildIndexedString(472, 471);
+                    break;
+            }
+            MatchLevelRestriction.text = restriction;
         }
 
         // Update is called once per frame
@@ -76,14 +98,21 @@ namespace Magus
         {
             if (ValidateForm())
             {
-                MatchParams.ExpirationTime = _match.Expiration;
-                if(MatchOption.IsOptionSet(_match.MatchOptions, ControlCodes.MatchOptions_PrivateMatch))
+                if (PlayerAccount.SelectedCharacter.LevelEligible(_match.LevelRestriction))
                 {
-                    ComponentRegister.UIPrefabManager.InstantiateEnterMatchPasswordForm(_match.MatchID, (byte)_selectedTeam);
+                    MatchParams.ExpirationTime = _match.Expiration;
+                    if (MatchOption.IsOptionSet(_match.MatchOptions, ControlCodes.MatchOptions_PrivateMatch))
+                    {
+                        ComponentRegister.UIPrefabManager.InstantiateEnterMatchPasswordForm(_match.MatchID, (byte)_selectedTeam);
+                    }
+                    else
+                    {
+                        Game.SendPregameBytes(Pregame_Packets.JoinMatchPacket(_match.MatchID, (byte)_selectedTeam));
+                    }
                 }
                 else
                 {
-                    Game.SendPregameBytes(Pregame_Packets.JoinMatchPacket(_match.MatchID, (byte)_selectedTeam));
+                    Game.MessageBoxReference(473);
                 }
             }
             else

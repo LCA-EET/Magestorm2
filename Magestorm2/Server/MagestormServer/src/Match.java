@@ -42,8 +42,12 @@ public class Match extends TimedObject{
     protected AntiStack _antiStack;
     protected byte _potionLocation, _potionType;
     protected byte[] _potionBytes;
-    protected Match(byte matchID, int creatorID, byte[] creatorName, byte sceneID, byte duration, byte matchType, byte matchOptions){
+    protected byte _levelRestriction;
+
+    protected Match(byte matchID, int creatorID, byte[] creatorName, byte sceneID, byte duration, byte matchType,
+                    byte matchOptions, byte levelRestriction){
         _objectID = matchID;
+        _levelRestriction = levelRestriction;
         _potionTaken = true;
         _objectIDAsByte = (byte)_objectID;
         _playersJoined = new HashSet<>();
@@ -71,7 +75,7 @@ public class Match extends TimedObject{
         SetDurationRemaining(matchDuration);
         LogMessage("Initializing match " + _objectID + " with expiration time: " + _expirationTime + " on port " + _matchPort);
         byte nameBytesLength = (byte)_creatorName.length;
-        _matchBytes = new byte[1 + 1 + 8 + 4 + 1 + 1 + 1 + nameBytesLength + 1];
+        _matchBytes = new byte[1 + 1 + 8 + 4 + 1 + 1 + 1 + 1 + nameBytesLength + 1];
         _lastIndex = (byte)(_matchBytes.length-1);
         int index = 0;
         _matchBytes[index] = matchID;
@@ -85,6 +89,8 @@ public class Match extends TimedObject{
         _matchBytes[index] = nameBytesLength;
         index++;
         _matchBytes[index] = matchType;
+        index++;
+        _matchBytes[index] = levelRestriction;
         index++;
         _matchBytes[index] = matchOptions;
         index++;
@@ -241,22 +247,51 @@ public class Match extends TimedObject{
         return NumPlayersInMatch() < _maxPlayers;
     }
     public MatchCharacter JoinMatch(RemoteClient rc, byte teamID){
-        byte playerID = ObtainNextPlayerID();
         PlayerCharacter joining = GameServer.GetActiveCharacter((int)rc.ObjectID());
-        int characterID = joining.GetCharacterID();
-        boolean newToMatch;
-        if(_playersJoined.contains(characterID)){
-            newToMatch = false;
+        boolean proceed = false;
+        byte characterLevel = joining.GetCharacterLevel();
+        switch(_levelRestriction){
+            case ControlCodes.LevelRestriction_None:
+                proceed = true; break;
+            case ControlCodes.LevelRestriction_OneToFive:
+                if(characterLevel <= 5){
+                    proceed = true;
+                }
+                break;
+            case ControlCodes.LevelRestriction_FiveToFifteen:
+                if(characterLevel >= 5 && characterLevel <= 15){
+                    proceed = true;
+                }
+                break;
+            case ControlCodes.LevelRestriction_TenToTwenty:
+                if(characterLevel >= 10 && characterLevel <= 20){
+                    proceed = true;
+                }
+                break;
+            case ControlCodes.LevelRestriction_TenToThirty:
+                if(characterLevel >= 10 && characterLevel <= 30){
+                    proceed = true;
+                }
+                break;
         }
-        else{
-             newToMatch = true;
-            _playersJoined.add(characterID);
+        if(proceed){
+            byte playerID = ObtainNextPlayerID();
+            int characterID = joining.GetCharacterID();
+            boolean newToMatch;
+            if(_playersJoined.contains(characterID)){
+                newToMatch = false;
+            }
+            else{
+                newToMatch = true;
+                _playersJoined.add(characterID);
+            }
+            MatchCharacter toAdd = new MatchCharacter(joining, playerID, this,
+                    _regenTick, _matchTeams.get(teamID), newToMatch);
+            _unverifiedCharacters.put((int)rc.ObjectID(), toAdd);
+            LogMessage("Added player " + playerID + " to team " + teamID + ", scene: " + _sceneID);
+            return toAdd;
         }
-        MatchCharacter toAdd = new MatchCharacter(joining, playerID, this,
-                _regenTick, _matchTeams.get(teamID), newToMatch);
-        _unverifiedCharacters.put((int)rc.ObjectID(), toAdd);
-        LogMessage("Added player " + playerID + " to team " + teamID + ", scene: " + _sceneID);
-        return toAdd;
+        return null;
     }
     public boolean IsAwaitingVerification(int accountID){
         return _unverifiedCharacters.containsKey(accountID);

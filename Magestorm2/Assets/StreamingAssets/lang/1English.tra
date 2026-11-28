@@ -458,5 +458,16 @@ Water Wall
 Version: {0}
 Client version {0} is required to play on this server.\nDownload link: {1}
 Download
-Boulder
 Launches a large, rolling boulder toward a target.
+Boulder
+Music
+Switch Character
+Level {0} {1}
+Level Restriction
+None
+1 - 5
+5 - 15
+10 - 20
+10 - 30
+Level Restriction {0}
+Your character is not within the level range of this match.

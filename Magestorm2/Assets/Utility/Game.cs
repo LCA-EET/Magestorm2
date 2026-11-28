@@ -40,7 +40,7 @@ namespace Magus
         public static byte[] PregameKey;
         public static byte Cipher;
         public static bool MusicPlayerCreated;
-        
+        public static QuickSwitch QuickSwitch;
         //public static PMDByte PlayerPMDByte;
 
         public static bool GameMode

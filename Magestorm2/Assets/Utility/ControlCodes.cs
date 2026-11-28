@@ -3,6 +3,8 @@
 
     public static class ControlCodes
     {
+        public const byte Music_On = 1;
+        public const byte Music_Off = 2;
 
         public const byte WallPlacement_Show = 1;
         public const byte WallPlacement_Hide = 2;
@@ -54,6 +56,16 @@
         public const byte Element_Physical = 7;
         public const byte Element_Mana = 8;
         public const byte Element_Void = 9;
+
+        public const byte JoinCode_None = 0;
+        public const byte JoinCode_QuickMatch = 1;
+        public const byte JoinCode_CharacterSwitch = 2;
+
+        public const byte LevelRestriction_None = 1;
+        public const byte LevelRestriction_OneToFive = 2;
+        public const byte LevelRestriction_FiveToFifteen = 3;
+        public const byte LevelRestriction_TenToTwenty = 4;
+        public const byte LevelRestriction_TenToThirty = 5;
 
         public const byte SpellTypes_Projectile = 1;
         public const byte SpellTypes_Self = 2;

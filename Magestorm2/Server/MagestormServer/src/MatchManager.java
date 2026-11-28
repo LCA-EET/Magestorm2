@@ -83,6 +83,12 @@ public class MatchManager{
         }
         return rc;
     }
+    public static boolean IsPasswordProtected (byte matchID){
+        if(_activeMatches.containsKey(matchID)){
+            return _activeMatches.get(matchID).IsPasswordRequired();
+        }
+        return false;
+    }
     public static void NotifySubscribers(){
         Iterable<RemoteClient> connectedClients = RemoteClientManager.GetConnectedClients();
         ArrayList<RemoteClient> subscribedClients = new ArrayList<>();
@@ -102,7 +108,7 @@ public class MatchManager{
         }
     }
     public static Match RequestMatchCreation(int accountID, byte sceneID, byte duration,
-                                            byte matchType, byte matchOptions){
+                                            byte matchType,  byte levelRestriction, byte matchOptions){
         RemoteClient rc = RemoteClientManager.GetClient(accountID);
         if(rc != null){
             if(CheckOtherMatchesCreatedByAccount(accountID)){
@@ -120,15 +126,15 @@ public class MatchManager{
                     switch(matchType){
                         case ControlCodes.MatchType_DeathMatch:
                             newlyCreated = new DeathMatch(matchID, accountID, activeCharacter.GetNameBytes(),
-                                    sceneID, duration, matchOptions);
+                                    sceneID, duration, matchOptions, levelRestriction);
                             break;
                         case ControlCodes.MatchType_FreeForAll:
                             newlyCreated = new FreeForAll(matchID, accountID, activeCharacter.GetNameBytes(),
-                                    sceneID, duration, matchOptions);
+                                    sceneID, duration, matchOptions, levelRestriction);
                             break;
                         case ControlCodes.MatchType_CaptureTheFlag:
                             newlyCreated = new CaptureTheFlag(matchID, accountID, activeCharacter.GetNameBytes(),
-                                    sceneID, duration, matchOptions);
+                                    sceneID, duration, matchOptions, levelRestriction);
                             break;
                     }
                     Main.LogMessage("Match " + matchID + " created by account " + accountID );
@@ -157,7 +163,7 @@ public class MatchManager{
     }
     public static void AddQuickMatch(){
         byte matchID = NextMatchID();
-        AddMatch(matchID, new FreeForAll(matchID, 0, (byte)2, (byte)3, (byte)0));
+        AddMatch(matchID, new FreeForAll(matchID, 0, (byte)2, (byte)3, (byte)0, (byte)0));
     }
     private static void AddMatch(byte matchID, Match newlyCreated){
         _activeMatches.put(matchID, newlyCreated);

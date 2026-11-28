@@ -34,6 +34,7 @@ namespace Magus
         public GameObject PrefabEnterMatchPassword;
         public GameObject PrefabMusicPlayer;
         public GameObject PrefabUIDownload;
+        public GameObject PrefabSwitchCharacter;
 
         private Queue<GameObject> _poppedObjects;
         private void Awake()
@@ -60,6 +61,12 @@ namespace Magus
             {
                 Destroy(_poppedObjects.Dequeue());
             }
+        }
+
+        public void InstantiateCharacterSwitcherForm()
+        {
+            GameObject instantiated = Instantiate(PrefabSwitchCharacter);
+            AddToStack(instantiated);
         }
         public void ClearStack()
         {

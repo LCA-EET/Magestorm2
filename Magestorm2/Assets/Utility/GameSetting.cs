@@ -25,6 +25,10 @@ namespace Magus
                 Debug.Log("Retrieved setting for " + _keyString + " = " + _value);
             }
         }
+        public void UpdateHandler(Action handler)
+        {
+            _onChange = handler;
+        }
         public void WriteSetting()
         {
             PlayerPrefs.SetInt(_keyString, _value);

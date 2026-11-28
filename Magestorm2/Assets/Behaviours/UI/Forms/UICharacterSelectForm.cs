@@ -43,7 +43,6 @@ namespace Magus
         }
         public void RefreshCards()
         {
-
             List<PlayerCharacter> characterList = PlayerAccount.GetCharacterList();
             int cardIndex = 0;
             foreach (PlayerCharacter character in characterList)
@@ -63,9 +62,16 @@ namespace Magus
         {
             AssociateFormToButtons();
             //InputControls.Init();
-            if (MatchParams.ReturningFromMatch)
+            if (MatchParams.ReturningFromMatch && Game.QuickSwitch == null)
             {
                 Game.SendPregameBytes(Pregame_Packets.MatchScoreRequestPacket());
+            }
+            else if(Game.QuickSwitch != null)
+            {
+                QuickSwitch quickSwitch = Game.QuickSwitch;
+                Game.QuickSwitch = null;
+                MatchParams.MatchID = quickSwitch.MatchID;
+                Game.SendPregameBytes(Pregame_Packets.SubscribeToMatchesPacket(ControlCodes.JoinCode_CharacterSwitch, quickSwitch.TeamID));
             }
         }
 
@@ -92,7 +98,8 @@ namespace Magus
         }
         protected override void PassedValidation()
         {
-            Game.SendPregameBytes(Pregame_Packets.SubscribeToMatchesPacket(_qmJoin));
+            Game.SendPregameBytes(Pregame_Packets.SubscribeToMatchesPacket(
+                _qmJoin ? ControlCodes.JoinCode_QuickMatch : ControlCodes.JoinCode_None, 0));
         }
         protected override bool ValidateForm()
         {
@@ -164,7 +171,7 @@ namespace Magus
         }
         public override void CloseForm()
         {
-            ComponentRegister.PregamePacketProcessor.SendBytes(Pregame_Packets.LogOutPacket());
+            Game.SendPregameBytes(Pregame_Packets.LogOutPacket());
             base.CloseForm();
         }
     }

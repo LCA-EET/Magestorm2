@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using UnityEngine;
 namespace Magus
@@ -36,6 +37,39 @@ namespace Magus
             UpdateSkillsTable(skills);
         }
 
+        public bool LevelEligible(byte restrictionCode)
+        {
+            switch (restrictionCode)
+            {
+                case ControlCodes.LevelRestriction_None:
+                    return true; 
+                case ControlCodes.LevelRestriction_OneToFive:
+                    if (_characterLevel <= 5)
+                    {
+                        return true;
+                    }
+                    break;
+                case ControlCodes.LevelRestriction_FiveToFifteen:
+                    if (_characterLevel >= 5 && _characterLevel <= 15)
+                    {
+                        return true;
+                    }
+                    break;
+                case ControlCodes.LevelRestriction_TenToTwenty:
+                    if (_characterLevel >= 10 && _characterLevel <= 20)
+                    {
+                        return true;
+                    }
+                    break;
+                case ControlCodes.LevelRestriction_TenToThirty:
+                    if (_characterLevel >= 10 && _characterLevel <= 30)
+                    {
+                        return true;
+                    }
+                    break;
+            }
+            return false;
+        }
         public byte GetSlottedSpell(int index)
         {
             if (index <= _slottedSpells.Length - 1)

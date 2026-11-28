@@ -16,7 +16,7 @@ namespace Magus
         private static object[] _params;
         public static Vector3 Gravity = new Vector3(0, 9.81f, 0);
 
-
+        
         public static void PrintStackTrace()
         {
             StackTrace trace = new StackTrace(true);

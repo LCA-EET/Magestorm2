@@ -1,6 +1,5 @@
 using System;
 using System.Net;
-using System.Numerics;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -48,7 +47,10 @@ namespace Magus
                 }
             }
             InputControls.Init();
-            Game.MusicPlayer.PlayFirstClip();
+            if(GameSettings.GetSettingValue(SettingKey.Music) == ControlCodes.Music_On)
+            {
+                Game.MusicPlayer.PlayFirstClip();
+            }
         }
         private bool IsValidServer(ref byte[] keyBytes)
         {

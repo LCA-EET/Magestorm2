@@ -9,13 +9,13 @@ namespace Magus
 
     public class ListedMatch
     {
-        private byte _matchID, _sceneID, _matchType;
+        private byte _matchID, _sceneID, _matchType, _levelRestriction;
         private byte _matchOptions;
         private long _expiration;
         private int _creatorID;
         private string _sceneName;
-        private String _creatorName;
-        public ListedMatch(byte matchID, byte sceneID, string creatorName, long expiration, int creatorID, byte matchType, byte matchOptions)
+        private string _creatorName;
+        public ListedMatch(byte matchID, byte sceneID, string creatorName, long expiration, int creatorID, byte matchType, byte levelRestriction, byte matchOptions)
         {
             _matchType = matchType;
             _matchID = matchID;
@@ -26,6 +26,7 @@ namespace Magus
             _creatorID = creatorID;
             Debug.Log("CreatorID: " + CreatorID);
             _sceneName = LevelData.GetLevel(sceneID).LevelName;
+            _levelRestriction = levelRestriction;
             _matchOptions = matchOptions;
         }
         public byte MatchOptions
@@ -38,6 +39,10 @@ namespace Magus
             {
                 return SharedFunctions.MatchTypeString(MatchType);
             }
+        }
+        public byte LevelRestriction
+        {
+            get { return _levelRestriction; }
         }
         public int CreatorID
         {

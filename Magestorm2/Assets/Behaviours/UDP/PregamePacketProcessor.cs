@@ -377,6 +377,8 @@ namespace Magus
                 byte[] nameBytes = new byte[nameLength];
                 byte matchType = _decrypted[index];
                 index++;
+                byte levelRestriction = _decrypted[index];
+                index++;
                 byte matchOptions = _decrypted[index];
                 index++;
                 Array.Copy(_decrypted, index, nameBytes, 0, nameLength);
@@ -384,7 +386,7 @@ namespace Magus
                 index += nameLength;
                 byte numPlayers = _decrypted[index];
                 index++;
-                ListedMatch toAdd = new ListedMatch(matchID, sceneID, creatorName, expirationTime, creatorAccountID, matchType, matchOptions);
+                ListedMatch toAdd = new ListedMatch(matchID, sceneID, creatorName, expirationTime, creatorAccountID, matchType, levelRestriction, matchOptions);
                 ActiveMatches.AddMatch(toAdd);
             }
         }

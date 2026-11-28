@@ -2,6 +2,14 @@ public class ControlCodes {
 
     public static final byte CastPayloadStartIndex = 5;
 
+    //region MatchLevelRestriction
+        public static final byte LevelRestriction_None = 1;
+        public static final byte LevelRestriction_OneToFive = 2;
+        public static final byte LevelRestriction_FiveToFifteen = 3;
+        public static final byte LevelRestriction_TenToTwenty = 4;
+        public static final byte LevelRestriction_TenToThirty = 5;
+    //
+
     //region AccountStatus
         public static final byte AccountStatus_NotActivated = 0;
         public static final byte AccountStatus_Active = 1;

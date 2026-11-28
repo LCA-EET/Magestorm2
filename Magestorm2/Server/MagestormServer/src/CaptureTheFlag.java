@@ -10,8 +10,9 @@ public class CaptureTheFlag extends Match{
     private boolean _flagsChanged;
 
 
-    public CaptureTheFlag(byte matchID, int creatorID, byte[] creatorName, byte sceneID, byte duration, byte matchOptions) {
-        super(matchID, creatorID, creatorName, sceneID, duration, ControlCodes.MatchType_CaptureTheFlag, matchOptions);
+    public CaptureTheFlag(byte matchID, int creatorID, byte[] creatorName, byte sceneID, byte duration,
+                          byte matchOptions, byte levelRestriction) {
+        super(matchID, creatorID, creatorName, sceneID, duration, ControlCodes.MatchType_CaptureTheFlag, matchOptions, levelRestriction);
         _flagsChanged = true;
         _currentScores = new byte[3];
         _poolManager = new PoolManager(this);
@@ -157,8 +158,10 @@ public class CaptureTheFlag extends Match{
     @Override
     public MatchCharacter JoinMatch(RemoteClient rc, byte teamID) {
         MatchCharacter mc = super.JoinMatch(rc, teamID);
-        GameServer.PGP.EnqueueForSendWithChecksum(Packets.CTFEntryPacket(_sceneID, mc, teamID, _matchPort, _processor.GetSymmetricKey(),
-                (byte)_objectID, _matchType, _expirationTime), rc);
+        if(mc != null){
+            GameServer.PGP.EnqueueForSendWithChecksum(Packets.CTFEntryPacket(_sceneID, mc, teamID, _matchPort, _processor.GetSymmetricKey(),
+                    (byte)_objectID, _matchType, _expirationTime, _levelRestriction), rc);
+        }
         return mc;
     }
 

@@ -93,7 +93,8 @@ namespace Magus
         AAMode = 5,
         AAQuality = 6,
         Language = 7,
-        WallPlacement = 8
+        WallPlacement = 8,
+        Music = 9
     }
 
 
