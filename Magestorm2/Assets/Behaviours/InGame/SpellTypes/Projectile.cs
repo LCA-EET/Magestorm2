@@ -9,12 +9,12 @@ namespace Magus
         protected RaycastHit _hitInfo;
         protected Vector3 _deltaY;
         protected Vector3 _downwardCastPositionAdjustment, _downwardCast;
-        protected byte _speed;
+        protected float _speed;
         protected bool _rolling, _gravity;
 
         protected virtual void Start()
         {
-            _speed = _spellReference.ProjectileSpeed;
+            _speed = _spellReference.ProjectileSpeed /  (Game.TickInterval * 100.0f);
             _rolling = _spellReference.Rolling;
             if (_rolling)
             {

@@ -1,5 +1,7 @@
 import java.math.BigInteger;
 import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.SocketException;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -7,15 +9,22 @@ public class UDPProcessor extends RegisteredThread{
 
     protected RegisteredThread _processor, _sender, _listener;
     protected RemoteClient _remote;
-    protected final UDPClient _udpClient;
-    protected final BlockingQueue<OutgoingPacket> _outgoingPackets;
-    protected final BlockingQueue<UDPTransmission> _toProcess;
+    protected UDPClient _udpClient;
+    protected BlockingQueue<OutgoingPacket> _outgoingPackets;
+    protected BlockingQueue<UDPTransmission> _toProcess;
     protected byte[] _decrypted;
-    protected final int _listeningPort;
+    protected int _listeningPort;
     protected byte _opCode;
     protected Cryptographer _cryptographer;
 
+    public UDPProcessor(byte encryptionType){
+        Initialize(GetSocketPort(), encryptionType);
+    }
+
     public UDPProcessor(int listeningPort, byte encryptionType){
+        Initialize(listeningPort, encryptionType);
+    }
+    private void Initialize(int listeningPort, byte encryptionType){
         _cryptographer = new Cryptographer(encryptionType);
         _listeningPort = listeningPort;
         _udpClient = new UDPClient(listeningPort, this);
@@ -47,6 +56,18 @@ public class UDPProcessor extends RegisteredThread{
         return true;
     }
 
+    protected int GetSocketPort(){
+        boolean bound = false;
+        while (!bound){
+            int port = SharedFunctions.GetRandomInt(10000, 20000);
+            try{
+                DatagramSocket ds = new DatagramSocket(port);
+                ds.close();
+                return port;
+            } catch (SocketException e) { }
+        }
+        return 0;
+    }
     protected RemoteClient LoggedInClient(){
         int accountID = ByteUtils.ExtractInt(_decrypted, 1);
         return RemoteClientManager.GetClient(accountID);

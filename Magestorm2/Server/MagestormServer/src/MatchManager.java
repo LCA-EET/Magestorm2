@@ -1,3 +1,4 @@
+import javax.sound.sampled.Control;
 import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -163,7 +164,7 @@ public class MatchManager{
     }
     public static void AddQuickMatch(){
         byte matchID = NextMatchID();
-        AddMatch(matchID, new FreeForAll(matchID, 0, (byte)2, (byte)3, (byte)0, (byte)0));
+        AddMatch(matchID, new FreeForAll(matchID, 0, (byte)2, (byte)3, (byte)0, ControlCodes.LevelRestriction_None));
     }
     private static void AddMatch(byte matchID, Match newlyCreated){
         _activeMatches.put(matchID, newlyCreated);

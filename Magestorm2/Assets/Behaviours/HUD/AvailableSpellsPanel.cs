@@ -9,7 +9,7 @@ namespace Magus
         private PeriodicAction _msRefresh;
         private void Awake()
         {
-            _msRefresh = new PeriodicAction(0.2f, RefreshMS, null);
+            _msRefresh = new PeriodicAction(Game.TickInterval * 20, RefreshMS, null);
             ComponentRegister.AvailableSpellsPanel = this;
         }
 

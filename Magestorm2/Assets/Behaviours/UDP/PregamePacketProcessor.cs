@@ -449,6 +449,7 @@ namespace Magus
             Debug.Log("Tick: " + tickInterval);
             byte pollingFactor = _decrypted[14];
             Game.TickInterval = tickInterval / 1000.0f;
+            Game.SFAdjustment = 1.0f / (Game.TickInterval * 100f);
             Game.MovementPolling = Game.TickInterval * pollingFactor;
             Debug.Log("Tick Interval: " + Game.TickInterval);
             Debug.Log("Polling Factor: " + pollingFactor);

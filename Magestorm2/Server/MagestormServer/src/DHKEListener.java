@@ -43,19 +43,19 @@ public class DHKEListener extends UDPProcessor{
         if(_cryptographer.VerifyChecksum(kpub, Cryptographer.ModChecksum, ByteUtils.ExtractShort(payload, 3 + keylength))){
             //Main.LogDebug("Checksum match for client kpub.");
             BigInteger sharedSecret = kpub.modPow(_kPr, _p);
-            Main.LogDebug("Shared Secret (Hex):" + sharedSecret.toString(16));
-            Main.LogDebug("Shared Secret (Decimal): " + sharedSecret);
+            //Main.LogDebug("Shared Secret (Hex):" + sharedSecret.toString(16));
+            //Main.LogDebug("Shared Secret (Decimal): " + sharedSecret);
             BigInteger first16 = Cryptographer.First16Bytes(sharedSecret);
-            Main.LogDebug("First16 (Hex):" + first16.toString(16));
-            Main.LogDebug("First16 (Decimal):" + first16 + ", " + first16.bitLength());
+            //Main.LogDebug("First16 (Hex):" + first16.toString(16));
+            //Main.LogDebug("First16 (Decimal):" + first16 + ", " + first16.bitLength());
             //Main.LogDebug("aesKeyBI: " + aesKeyBI + ", " + aesKeyBI.bitLength());
             BigInteger aesKeyBI = GameServer.PregameProcessor().GetSymmetricKeyBI();
-            Main.LogDebug("AES Key (Hex): " + aesKeyBI.toString(16));
-            Main.LogDebug("AES Key (Decimal): " + aesKeyBI.toString());
+            //Main.LogDebug("AES Key (Hex): " + aesKeyBI.toString(16));
+            //Main.LogDebug("AES Key (Decimal): " + aesKeyBI.toString());
             byte[] aesXOR = aesKeyBI.xor(first16).toByteArray();
             BigInteger aesXORBI = new BigInteger(aesXOR);
-            Main.LogDebug("AES XOR BI (Hex): " + aesXORBI.toString(16));
-            Main.LogDebug("AES XOR BI (Decimal): " + aesXORBI);
+            //Main.LogDebug("AES XOR BI (Hex): " + aesXORBI.toString(16));
+            //Main.LogDebug("AES XOR BI (Decimal): " + aesXORBI);
             EnqueueForSendWithChecksum(DHKEPackets.KeyReplyPacket(_publicKeyBytes, aesXOR), _remote);
         }
         else{

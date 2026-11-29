@@ -14,7 +14,7 @@ namespace Magus
 
         private void Awake()
         {
-            _deathCheck = new PeriodicAction(0.5f, DeathCheck, null);
+            _deathCheck = new PeriodicAction(Game.TickInterval * 50, DeathCheck, null);
         }
         private void Update()
         {

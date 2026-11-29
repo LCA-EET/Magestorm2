@@ -21,7 +21,7 @@ namespace Magus
             _b = _end;
             _actuating = false;
             _actuationElapsed = 0;
-            _actuationTime = Vector3.Distance(_a, _b) / ActuationSpeed;
+            _actuationTime = Vector3.Distance(_a, _b) / ( ActuationSpeed / (Game.TickInterval * 100f));
         }
 
         protected override void ApplyStateChange(bool force)

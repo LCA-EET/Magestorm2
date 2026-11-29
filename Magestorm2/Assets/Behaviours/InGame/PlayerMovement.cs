@@ -202,7 +202,7 @@ namespace Magus
 
             if (_pmd.IsRunning && moving)
             {
-                _pc.UseStamina(Time.deltaTime * 10.0f);
+                _pc.UseStamina(Time.deltaTime * 10.0f );
             }
             if (!_pmd.IsRunning)
             {
@@ -212,7 +212,7 @@ namespace Magus
             if (!_onGround && _forceDirection.y <= 0)// && _accelerationPeriod == 0)
             {
                 Accelerate(ref _verticalSpeed, _maxVerticalSpeed, -1.0f, gravityValue);//_midJump ? gravityValue : _downwardAcceleration);
-                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime);
+                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime * Game.SFAdjustment);
             }
             else if ((Game.GameInputSet(InputControl.Jump)) && !_isEntangled)
             {
@@ -229,7 +229,7 @@ namespace Magus
                     _verticalSpeed = _verticalSpeed + _jumpSpeed;
                 }
                     
-                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime);
+                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime * Game.SFAdjustment);
                 _midJump = true;
                 _pmd.SetLocalPosture(Postures.Jump);
                 _pc.UseStamina(20f);
@@ -249,7 +249,7 @@ namespace Magus
             if (!_onGround && _forceDirection.y <= 0)
             {
                 Accelerate(ref _verticalSpeed, _maxVerticalSpeed, -1.0f, gravityValue);
-                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime);
+                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime * Game.SFAdjustment);
             }
             UpdateGroundedStatus();
             return moving;
@@ -270,12 +270,12 @@ namespace Magus
             if (Game.GameInputSet(InputControl.Jump))
             {
                 _verticalSpeed = 1.0f;
-                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime);
+                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime * Game.SFAdjustment);
             }
             else if (Game.GameInputSet(InputControl.Crouch))
             {
                 _verticalSpeed = -1.0f;
-                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime);
+                Controller.Move(transform.up * _verticalSpeed * Time.deltaTime * Game.SFAdjustment);
             }
             float x = MoveAlongAxis(ref _lateralSpeed, maxLateralSpeed, transform.right, InputControl.StrafeLeft, InputControl.StrafeRight, lateralAcceleration, 1f);
             float z = MoveAlongAxis(ref _forwardSpeed, maxForwardSpeed, Camera.main.transform.forward, InputControl.Backward, InputControl.Forward, forwardAcceleration, 1f);
@@ -294,7 +294,7 @@ namespace Magus
             }
             else
             {
-                _pc.RegenStamina(Time.deltaTime * (_onGround? 1.0f: 0.5f), false);
+                _pc.RegenStamina(Time.deltaTime * (_onGround ? 1.0f : 0.5f), false);
             }
         }
         private void DeadMovement()
@@ -329,7 +329,7 @@ namespace Magus
                     delta = _accelerationPeriod - _forceElapsed;
                 }
                 _forceElapsed += delta;
-                Controller.Move(_forceDirection * delta * (_forceAcceleration - _forceAcceleration * (_forceElapsed / _accelerationPeriod)));
+                Controller.Move(_forceDirection * delta * (_forceAcceleration - _forceAcceleration * (_forceElapsed / _accelerationPeriod)) * Game.SFAdjustment);
                 if (_accelerationPeriod - _forceElapsed == 0)
                 {
                     _accelerationPeriod = 0;
@@ -454,7 +454,7 @@ namespace Magus
         }
         private void Accelerate(ref float speed, float maxSpeed, float directionFactor, float acceleration)
         {
-            speed += Time.deltaTime * directionFactor * acceleration;
+            speed += Time.deltaTime * directionFactor * acceleration * Game.SFAdjustment;
             if (speed > maxSpeed)
             {
                 speed = maxSpeed;
@@ -496,7 +496,7 @@ namespace Magus
                 Vector3 movementVector = directionVector * speed * Time.deltaTime * speedModifier;
                 if (movementVector.magnitude >= 0.001)
                 {
-                    Controller.Move(movementVector);
+                    Controller.Move(movementVector * Game.SFAdjustment);
                 }
             }
             return directionFactor;

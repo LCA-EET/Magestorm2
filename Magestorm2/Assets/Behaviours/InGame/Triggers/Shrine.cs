@@ -44,7 +44,7 @@ namespace Magus
             {
                 Destroy(LeyInfluencer.gameObject);
             }
-            new PeriodicAction(5.0f, BiasShrine, _actionList);
+            new PeriodicAction(Game.TickInterval * 50, BiasShrine, _actionList);
             Indicator.ChangeBias(Team);
             switch (team)
             {

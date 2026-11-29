@@ -17,7 +17,7 @@ namespace Magus
         {
             _actions = new List<PeriodicAction>();
             _numFrames = Frames.Length;
-            new PeriodicAction(0.1f, RotateToCamera, _actions);
+            new PeriodicAction(Game.TickInterval * 10, RotateToCamera, _actions);
             new PeriodicAction(CycleDuration / _numFrames, AdvanceFrame, _actions);
             _currentFrame = StartingFrame;
             Renderer.sprite = Frames[_currentFrame];

@@ -11,7 +11,7 @@ namespace Magus
         private float _shrinkElapsed;
         public void Initialize(GameObject model, Transform parent)
         {
-            _destroy = new PeriodicAction(10.0f, DestroySelf, null);
+            _destroy = new PeriodicAction(Game.TickInterval * 1000, DestroySelf, null);
             GameObject db = Instantiate(model);
             db.transform.parent = parent;
 

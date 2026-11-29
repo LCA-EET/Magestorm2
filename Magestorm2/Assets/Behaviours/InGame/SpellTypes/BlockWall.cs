@@ -9,7 +9,7 @@ namespace Magus
         public byte Width = 5;
         public byte Height = 5;
         private byte _row, _col;
-        public float BuildTime = 1.0f;
+        public int BuildTicks = 100;
         private bool _instant;
         private int _numBlocks, _blocksCreated;
         private PeriodicAction _placeBlock;
@@ -27,7 +27,7 @@ namespace Magus
             _numBlocks = Width * Height;
             _row = 0;
             _col = 0;
-            _placeBlock = new PeriodicAction(BuildTime / _numBlocks, PlaceBlock, null);
+            _placeBlock = new PeriodicAction((Game.TickInterval * BuildTicks) / _numBlocks, PlaceBlock, null);
         }
         private void DisableBlockColliders()
         {

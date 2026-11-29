@@ -27,7 +27,7 @@ namespace Magus
         private float _coolDownRemaining = 0.0f;
         private float _maxLeyElapsed = 0.0f;
         private float _maxLeyDuration = 20.0f;
-        private float _arcLeyUpdate = 1.0f;
+        private float _arcLeyUpdate;
         private byte _heldPotion;
         private byte _joinAttempts;
         private float _flagDropElapsed;
@@ -46,6 +46,7 @@ namespace Magus
             }
             else
             {
+                _arcLeyUpdate = Game.TickInterval * 100;
                 ComponentRegister.PC = this;
                 _distanceSorter = new DistanceSorter(transform, false);
                 _effects = new Dictionary<byte, AppliedEffect>();
@@ -58,7 +59,7 @@ namespace Magus
                 _class = PlayerAccount.SelectedCharacter.CharacterClass;
                 _actionList = new List<PeriodicAction>();
                 new PeriodicAction(Game.TickInterval, UpdateIndicators, _actionList);
-                new PeriodicAction(1.0f, CountdownVectors, _actionList);
+                new PeriodicAction(Game.TickInterval * 100, CountdownVectors, _actionList);
 
             }
         }
@@ -138,7 +139,7 @@ namespace Magus
                 }
                 else
                 {
-                    new PeriodicAction(1.0f, ComputeLey, _actionList);
+                    new PeriodicAction(Game.TickInterval * 100, ComputeLey, _actionList);
                 }
             }
             if (!MatchParams.JoinedMatch)
@@ -534,14 +535,14 @@ namespace Magus
         }
         public void UseStamina(float amount)
         {
-            _stamina.UpdateValue(_stamina.Value - amount);
+            _stamina.UpdateValue(_stamina.Value - amount * Game.SFAdjustment);
         }
         public void RegenStamina(float deltaTime, bool moving)
         {
             if (_stamina.IsLessThanMax)
             {
                 float regen = moving ? _staminaRegen / 2.0f : _staminaRegen;
-                _stamina.UpdateValue(_stamina.Value + (deltaTime * regen));
+                _stamina.UpdateValue(_stamina.Value + (deltaTime * regen * Game.SFAdjustment));
             }
         }
         public void UpdatePosition(Vector3 position)

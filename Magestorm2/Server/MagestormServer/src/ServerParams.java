@@ -22,6 +22,7 @@ public class ServerParams {
     public static short DHKEListeningPort;
     public static short DHKEKeyLength;
     public static short PregameListeningPort;
+    public static short AdminListeningPort;
     public static byte QMEnabled = 0;
     public static byte[] DiscordBytes;
     public static void LoadParams(String paramFilePath){
@@ -36,6 +37,7 @@ public class ServerParams {
             DHKEListeningPort = Short.parseShort(paramScanner.nextLine());
             DHKEKeyLength = Short.parseShort(paramScanner.nextLine());
             PregameListeningPort = Short.parseShort(paramScanner.nextLine());
+            AdminListeningPort = Short.parseShort(paramScanner.nextLine());
             Database.Init(paramScanner.nextLine(), paramScanner.nextLine(),
                     paramScanner.nextLine(), paramScanner.nextLine());
             EmailCredsPath = paramScanner.nextLine();

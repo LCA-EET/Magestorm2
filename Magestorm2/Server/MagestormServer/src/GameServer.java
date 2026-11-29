@@ -10,6 +10,7 @@ public class GameServer extends Thread {
     private static ConcurrentHashMap<Byte, Byte> _maxPlayerData;
     private static ConcurrentHashMap<Integer, PlayerCharacter> _activeCharacters;
     private static PregamePacketProcessor _pgProcessor;
+    private static AdminPacketProcessor _adminProcessor;
     private static byte[] _levelData;
 
     public static PregamePacketProcessor PGP;
@@ -35,6 +36,7 @@ public class GameServer extends Thread {
         MatchManager.init(ServerParams.MaxMatches);
         new DHKEListener(ServerParams.DHKEListeningPort);
         _pgProcessor = new PregamePacketProcessor(ServerParams.PregameListeningPort);
+        _adminProcessor = new AdminPacketProcessor(ServerParams.AdminListeningPort);
         _levelData = Database.GetLevelsList((byte)1);
         _usedMatchPorts = new ConcurrentSkipListSet<>();
         if(ServerParams.QMEnabled == 1){
@@ -56,7 +58,7 @@ public class GameServer extends Thread {
     }
     public static int GetNextMatchPort()
     {
-        int nextAvailablePort = ServerParams.PregameListeningPort + 1;
+        int nextAvailablePort = ServerParams.AdminListeningPort + 1;
         while(_usedMatchPorts.contains(nextAvailablePort)){
             nextAvailablePort++;
         }

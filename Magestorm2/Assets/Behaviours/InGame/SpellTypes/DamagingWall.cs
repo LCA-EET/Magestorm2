@@ -5,10 +5,11 @@ namespace Magus
     public class DamagingWall : NonSolidWall
     {
         protected PeriodicAction _damageTick;
+        protected float _interval;
         protected override void Awake()
         {
             base.Awake();
-            _damageTick = new PeriodicAction(1.0f, DamageTick, null);
+            _damageTick = new PeriodicAction(Game.TickInterval * 100, DamageTick, null);
         }
         public override void Update()
         {

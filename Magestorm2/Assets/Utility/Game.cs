@@ -11,6 +11,7 @@ namespace Magus
         public static string RequiredVersion;
         public const bool SymmetricEncryption = false;
         public static float TickInterval;
+        public static float SFAdjustment;
         public static string DiscordURL;
         public static float MovementPolling;
         public static bool Running;

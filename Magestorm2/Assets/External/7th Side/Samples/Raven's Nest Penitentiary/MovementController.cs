@@ -1,3 +1,4 @@
+using Magus;
 using UnityEngine;
 
 public class MovementController : MonoBehaviour
@@ -34,7 +35,7 @@ public class MovementController : MonoBehaviour
         }
 
         _movement.y += _gravity * Time.deltaTime;
-        _controller.Move(_movement * Time.deltaTime);
+        _controller.Move(_movement * Time.deltaTime * Game.SFAdjustment);
 
         _yaw = (_yaw + _lookSpeed * Input.GetAxis("Mouse X")) % 360f;
         _pitch = Mathf.Clamp((_pitch - _lookSpeed * Input.GetAxis("Mouse Y")), -20, 65);

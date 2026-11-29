@@ -69,6 +69,9 @@ public class Main {
                         case "listmc":
                             MatchManager.ListMatchCharacters();
                             break;
+                        case "sf":
+                            ProcessSpeedFactorChange(params[1]);
+                            break;
                     }
                 }
                 catch(Exception ex){
@@ -76,6 +79,13 @@ public class Main {
                 }
             }
         }
+    }
+    private static void ProcessSpeedFactorChange(String param){
+        byte speedFactor = Byte.parseByte(param);
+        ServerParams.TickInterval = speedFactor;
+        String message ="Speed factor adjusted to " + speedFactor;
+        Main.LogMessage(message);
+        System.out.println(message);
     }
     private static void ProcessMatchExtension(String[] params){
         byte matchID = Byte.parseByte(params[1]);

@@ -34,7 +34,7 @@ namespace Magus
             _portalPlane.SetActive(true);
             if (MatchParams.MatchType == ControlCodes.MatchTypes_DeathMatch)
             {
-                _checkShrineHealth = new PeriodicAction(1.0f, CheckShrineHealth, null);
+                _checkShrineHealth = new PeriodicAction(Game.TickInterval * 100, CheckShrineHealth, null);
             }
             else
             {

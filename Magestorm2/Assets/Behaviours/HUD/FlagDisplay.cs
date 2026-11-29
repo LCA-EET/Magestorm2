@@ -16,7 +16,7 @@ namespace Magus
             ComponentRegister.FlagDisplay = this;
             if (MatchParams.IncludeFlags)
             {
-                _checkFlag = new PeriodicAction(1.0f, CheckFlag, null);
+                _checkFlag = new PeriodicAction(Game.TickInterval * 100, CheckFlag, null);
             }
             else
             {

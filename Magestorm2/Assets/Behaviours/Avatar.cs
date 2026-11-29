@@ -31,7 +31,7 @@ namespace Magus
         private float _positionElapsed, _rotationElapsed, _rotationAmount;
         private float _distanceTravelled;
         private float _yPeak;
-        private float _effectTick = 0.5f;
+        private float _effectTick;
         private Renderer[] _renderers;
         private Dictionary<byte, AppliedEffect> _appliedEffects;
         private CharacterModel _model;
@@ -55,13 +55,14 @@ namespace Magus
         }
         void Start()
         {
+            _effectTick = Game.TickInterval * 50;
             _actionList = new List<PeriodicAction>();
-            _lookAtCamera = new PeriodicAction(0.2f, NameRotate, _actionList);
+            _lookAtCamera = new PeriodicAction(Game.TickInterval * 20, NameRotate, _actionList);
             _effectsTick = new PeriodicAction(_effectTick, EffectTick, _actionList);
-            _stepSound = new PeriodicAction(0.1f, StepSoundCheck, _actionList);
+            _stepSound = new PeriodicAction(Game.TickInterval * 10, StepSoundCheck, _actionList);
             if (MatchParams.IsCTF)
             {
-                _checkForFlag = new PeriodicAction(1.0f, CheckForFlag, _actionList);
+                _checkForFlag = new PeriodicAction(Game.TickInterval * 100, CheckForFlag, _actionList);
             }
         }
         private void CheckForFlag()

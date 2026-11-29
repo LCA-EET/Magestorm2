@@ -24,7 +24,7 @@ namespace Magus
             InitTrigger(TriggerType.ManaPool);
             if (MatchParams.IncludePools && ComponentRegister.PC.CharacterClass != ControlCodes.PlayerClass_Arcanist)
             {
-                new PeriodicAction(5.0f, BiasPool, _actionList);
+                new PeriodicAction(Game.TickInterval * 50, BiasPool, _actionList);
             }
             Vector3 wpScale = gameObject.transform.localScale * 0.1f;
             WaterPlane.transform.localScale = wpScale;

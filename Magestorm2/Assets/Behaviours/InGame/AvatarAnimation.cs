@@ -23,7 +23,7 @@ namespace Magus
             _isDone = false;
             _male = male;
             _nextAnimation = AnimationKeys.None;
-            _action = new PeriodicAction(0.05f, CheckComplete, null);
+            _action = new PeriodicAction(Game.TickInterval * 5, CheckComplete, null);
         }
         public void Animate(PMDByte pmd, bool force)
         {
