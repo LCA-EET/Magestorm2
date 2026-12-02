@@ -2,22 +2,16 @@ import java.math.BigInteger;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
 
-public class RemoteClient extends TimedObject{
-    private final InetAddress _address;
-    private final int _remotePort;
+public class RemoteClient extends RemoteTerminal{
     private String _username;
     private boolean _subscribedToMatches;
     private BigInteger _matchPassword;
 
     public RemoteClient(UDPTransmission received){
         _subscribedToMatches = false;
-        _address = received.OriginAddress();
-        _remotePort = received.OriginPort();
+        _hostAddress = received.OriginAddress();
+        _port = received.OriginPort();
         SetDurationRemaining(ServerParams.PregameInactivity);
-    }
-
-    public InetAddress IPAddress(){
-        return _address;
     }
 
     public void SetMatchPassword(BigInteger matchPasswordHash){
@@ -44,15 +38,13 @@ public class RemoteClient extends TimedObject{
     public boolean IsSubscribedToMatches(){
         return _subscribedToMatches;
     }
-    public int GetRemotePort(){
-        return _remotePort;
-    }
+
     public String GetUserName(){
         return _username;
     }
 
     @Override
     public String toString(){
-        return "Client ID: " + _objectID + ", " + _address.toString() + ":" + _remotePort + " " + _username;
+        return "Client ID: " + _objectID + ", " + _hostAddress.toString() + ":" + _port + " " + _username;
     }
 }

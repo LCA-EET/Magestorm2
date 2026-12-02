@@ -16,7 +16,7 @@ public class AdminClient {
         InetAddress serverAddress = ObtainServerAddress(scanner);
         int port = ObtainServerPort(scanner);
 
-        _clientProcessor = new AdminClientDHKE()
+        _clientProcessor = new AdminClientDHKE(serverAddress, port);
 
         return;
         /*

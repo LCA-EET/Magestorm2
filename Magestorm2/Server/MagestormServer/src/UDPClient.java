@@ -50,9 +50,10 @@ public class UDPClient extends RegisteredThread{
     public int GetLocalPort(){
         return _localPort;
     }
-    public void Send(byte[] encryptedPayload, RemoteClient rc){
+    public void Send(byte[] encryptedPayload, RemoteTerminal rc){
         try{
-            _udpSocket.send(new DatagramPacket(encryptedPayload, encryptedPayload.length, rc.IPAddress(), rc.GetRemotePort()));
+            _udpSocket.send(new DatagramPacket(encryptedPayload, encryptedPayload.length,
+                    rc.GetHostAddress(), rc.GetPort()));
         }catch(Exception e){
             Main.LogStackTrace(e);
         }

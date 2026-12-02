@@ -22,7 +22,7 @@ public class RemoteClientManager {
     public static void ClientLoggedIn(RemoteClient rc)
     {
         int accountID = (int)rc.ObjectID();
-        Main.LogMessage("Client logged in: " + accountID + rc.IPAddress().toString() + ":" + rc.GetRemotePort());
+        Main.LogMessage("Client logged in: " + accountID + rc.GetHostAddress().toString() + ":" + rc.GetPort());
         _pregameClients.put(accountID, rc);
     }
 

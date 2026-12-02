@@ -1,8 +1,9 @@
+import java.util.Arrays;
 import java.util.Collections;
 
 public class OutgoingPacket {
     private final byte[] _data;
-    private final Iterable<RemoteClient> _recipients;
+    private final Iterable<? extends RemoteTerminal> _recipients;
     
     public OutgoingPacket(byte[] bytes, RemoteClient rc){
         _data = bytes;
@@ -12,7 +13,7 @@ public class OutgoingPacket {
         _data = bytes;
         _recipients = recipients;
     }
-    public Iterable<RemoteClient> Recipients(){
+    public Iterable<? extends RemoteTerminal> Recipients(){
         return _recipients;
     }
     public byte[] Bytes(){

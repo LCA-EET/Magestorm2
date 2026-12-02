@@ -15,9 +15,9 @@ public class PacketSender extends RegisteredThread{
         while(!_terminated){
             try {
                 OutgoingPacket toProcess = outgoing.take();
-                Iterable<RemoteClient> recipients = toProcess.Recipients();
+                Iterable<? extends RemoteTerminal> recipients = toProcess.Recipients();
                 byte[] packetBytes = toProcess.Bytes();
-                for(RemoteClient rc : recipients){
+                for(RemoteTerminal rc : recipients){
                     if(rc != null){
                         _udp.Send(packetBytes, rc);
                     }
